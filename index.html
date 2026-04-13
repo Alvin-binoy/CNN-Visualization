@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNN — Arctic Depth | Interactive Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">CNN VISUALIZATION</a>
+  <div class="nav-links">
+    <!-- Home -->
+    <button class="nav-action" onclick="showHome()">Home</button>
+    <!-- Learn -->
+    <button class="nav-action" onclick="showView('learnView')">Learn</button>
+    <!-- Help -->
+    <button class="nav-action" onclick="showView('helpView')">Help</button>
+    <!-- Developed By -->
+    <button class="nav-action devby" onclick="showView('devView')">Developed By</button>
+    <!-- Download -->
+    <button class="nav-action" onclick="downloadCheatSheet()" style="background:linear-gradient(135deg,#6366f1,#00c6ff);color:#fff;border:none;">⬇ Download</button>
+  </div>
+</nav>
+
+<!-- LEARN FULL-PAGE VIEW -->
+<div class="fullpage-view" id="learnView">
+  <div class="fp-inner">
+    <div class="fp-header">
+      <div class="fp-label">Learn</div>
+      <h1 class="fp-title">Understanding <span>CNNs</span></h1>
+      <p class="fp-desc">A complete beginner-to-intermediate guide to Convolutional Neural Networks — concepts, terminology, and a structured learning path.</p>
+    </div>
+
+    <!-- WHAT IS A CNN -->
+    <div class="learn-grid">
+      <div class="learn-card">
+        <h3>What is a CNN?</h3>
+        <p>A Convolutional Neural Network (CNN) is a type of deep learning model designed specifically for processing structured grid data like images. It automatically learns spatial features — edges, shapes, textures — directly from raw pixel values without manual feature engineering.</p>
+      </div>
+      <div class="learn-card">
+        <h3>How Does It "See"?</h3>
+        <p>A CNN scans an image using small sliding windows called <strong>filters</strong> or <strong>kernels</strong>. Each filter looks for a specific pattern (e.g. a horizontal edge). As data passes through deeper layers, the network learns increasingly complex patterns — from edges to shapes to full objects.</p>
+      </div>
+      <div class="learn-card">
+        <h3>Why Not a Regular Neural Network?</h3>
+        <p>A standard neural network treats every pixel independently — for a 224×224 image that's 150,000+ inputs, leading to millions of parameters. CNNs share weights across the image (via convolution), dramatically reducing parameters and preserving spatial relationships.</p>
+      </div>
+      <div class="learn-card">
+        <h3>Real-World Applications</h3>
+        <p>CNNs power face recognition in your phone, object detection in self-driving cars, medical image analysis (X-rays, MRIs), image search engines, document scanning, and even real-time video classification. They are the backbone of modern computer vision.</p>
+      </div>
+    </div>
+
+    <!-- CNN PIPELINE -->
+    <div class="learn-fullcard">
+      <h3>The CNN Pipeline — Step by Step</h3>
+      <div class="learn-path">
+        <div class="learn-path-item" onclick="showHome();setTimeout(()=>document.getElementById('concept').scrollIntoView({behavior:'smooth'}),100)">
+          <div class="lp-num">1</div>
+          <div class="lp-info">
+            <h4>Input Layer</h4>
+            <p>Raw image pixels are fed in as a 3D tensor: Height × Width × Channels (e.g. 32×32×3 for RGB). Values are normalized to [0,1].</p>
+          </div>
+          <span class="lp-arrow">→</span>
+        </div>
+        <div class="learn-path-item" onclick="showHome();setTimeout(()=>document.getElementById('demo').scrollIntoView({behavior:'smooth'}),100)">
+          <div class="lp-num">2</div>
+          <div class="lp-info">
+            <h4>Convolutional Layer</h4>
+            <p>A kernel (e.g. 3×3) slides across the image computing dot products. Each filter produces a feature map detecting a specific pattern.</p>
+          </div>
+          <span class="lp-arrow">→</span>
+        </div>
+        <div class="learn-path-item" onclick="showHome();setTimeout(()=>document.getElementById('stepwise').scrollIntoView({behavior:'smooth'}),100)">
+          <div class="lp-num">3</div>
+          <div class="lp-info">
+            <h4>ReLU Activation</h4>
+            <p>ReLU(x) = max(0, x) — zeroes out negative values, introducing non-linearity so the network can learn complex mappings.</p>
+          </div>
+          <span class="lp-arrow">→</span>
+        </div>
+        <div class="learn-path-item" onclick="showHome();setTimeout(()=>document.getElementById('stepwise').scrollIntoView({behavior:'smooth'}),100)">
+          <div class="lp-num">4</div>
+          <div class="lp-info">
+            <h4>Pooling Layer</h4>
+            <p>Max Pooling slides a 2×2 window taking the maximum value, halving spatial dimensions. Reduces computation and adds translation invariance.</p>
+          </div>
+          <span class="lp-arrow">→</span>
+        </div>
+        <div class="learn-path-item" onclick="showHome();setTimeout(()=>document.getElementById('stepwise').scrollIntoView({behavior:'smooth'}),100)">
+          <div class="lp-num">5</div>
+          <div class="lp-info">
+            <h4>Flatten + Fully Connected Layers</h4>
+            <p>Feature maps are flattened into a 1D vector. Dense layers combine all features. Final Softmax layer outputs a probability per class.</p>
+          </div>
+          <span class="lp-arrow">→</span>
+        </div>
+        <div class="learn-path-item" onclick="showHome();setTimeout(()=>document.getElementById('stepwise').scrollIntoView({behavior:'smooth'}),100)">
+          <div class="lp-num">6</div>
+          <div class="lp-info">
+            <h4>Training — Backpropagation</h4>
+            <p>Loss (cross-entropy) is computed, gradients flow backward, and weights are updated via Adam/SGD optimizer. Repeats for many epochs.</p>
+          </div>
+          <span class="lp-arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY FORMULAS -->
+    <div class="learn-fullcard">
+      <h3>Key Formulas</h3>
+      <div class="learn-glossary">
+        <div class="gloss-item">
+          <div class="gloss-term">Convolution Output Size</div>
+          <div class="gloss-def">[(W − K + 2P) / S] + 1<br><span style="color:var(--text3);font-size:0.72rem;">W=input, K=kernel, P=padding, S=stride</span></div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-term">ReLU</div>
+          <div class="gloss-def">f(x) = max(0, x)<br><span style="color:var(--text3);font-size:0.72rem;">Zeroes all negative activations</span></div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-term">Softmax</div>
+          <div class="gloss-def">P(class i) = e^zᵢ / Σ e^zⱼ<br><span style="color:var(--text3);font-size:0.72rem;">Converts logits to probabilities summing to 1</span></div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-term">Cross-Entropy Loss</div>
+          <div class="gloss-def">L = -Σ y_true · log(y_pred)<br><span style="color:var(--text3);font-size:0.72rem;">Measures prediction error during training</span></div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-term">FC Layer</div>
+          <div class="gloss-def">z = W · x + b<br><span style="color:var(--text3);font-size:0.72rem;">Weights W, input x, bias b</span></div>
+        </div>
+        <div class="gloss-item">
+          <div class="gloss-term">Max Pooling</div>
+          <div class="gloss-def">output(i,j) = max(region)<br><span style="color:var(--text3);font-size:0.72rem;">Keeps dominant activation in each window</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOSSARY -->
+    <div class="learn-fullcard">
+      <h3>Glossary of Key Terms</h3>
+      <div class="learn-glossary">
+        <div class="gloss-item"><div class="gloss-term">Kernel / Filter</div><div class="gloss-def">A small matrix of learnable weights (e.g. 3×3) that slides over the input to detect features like edges or textures.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Feature Map</div><div class="gloss-def">The output of applying a filter to an input. It highlights where in the image that filter's pattern was detected.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Stride</div><div class="gloss-def">How many pixels the kernel moves at each step. Stride=1 keeps size, stride=2 roughly halves it.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Padding</div><div class="gloss-def">'Same' padding adds zeros around the input border so the output stays the same size as the input.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Epoch</div><div class="gloss-def">One complete pass through the entire training dataset. Models typically train for 10–200 epochs.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Batch Size</div><div class="gloss-def">Number of samples processed before weights update. Larger batches = more stable gradients but more memory.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Dropout</div><div class="gloss-def">Randomly zeroing a fraction of neurons during training to prevent overfitting. Typical rate: 0.3–0.5.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Transfer Learning</div><div class="gloss-def">Reusing a pre-trained model (e.g. MobileNet) as a base and fine-tuning it on a new, smaller dataset.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Overfitting</div><div class="gloss-def">When a model learns training data too well and fails to generalise to new, unseen data.</div></div>
+        <div class="gloss-item"><div class="gloss-term">Learning Rate</div><div class="gloss-def">Controls how much weights change per update. Too high = unstable training; too low = very slow convergence.</div></div>
+      </div>
+    </div>
+
+    <!-- VIDEO IN LEARN -->
+    <div class="learn-fullcard" style="margin-top:2.5rem;">
+      <h3>Video Explanations</h3>
+      <p style="color:var(--text2);font-size:0.88rem;margin-bottom:1.5rem;">Watch curated video explanations from leading educators and researchers in deep learning.</p>
+      <div class="video-grid" style="margin-top:0;">
+        <div class="video-frame-wrapper">
+          <iframe id="learnVideoFrame"
+            src="https://www.youtube.com/embed/WCUNPb-5EYI"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="video-sidebar">
+          <div class="video-card active-vid" onclick="loadLearnVideo('FmpDIaiMIeA', this)">
+            <div class="video-meta">
+              <h4>CNN Explained — 3Blue1Brown Style</h4>
+              <p>Visual deep dive into how CNNs work</p>
+            </div>
+          </div>
+          <div class="video-card" onclick="loadLearnVideo('YRhxdVk_sIs', this)">
+            <div class="video-meta">
+              <h4>CNN Full Tutorial — Stanford CS231n</h4>
+              <p>University-level CNN lecture series</p>
+            </div>
+          </div>
+          <div class="video-card" onclick="loadLearnVideo('ArPaAX_PhIs', this)">
+            <div class="video-meta">
+              <h4>How CNN Detects Features</h4>
+              <p>Visualizing what CNN filters learn</p>
+            </div>
+          </div>
+          <div class="video-card" onclick="loadLearnVideo('pj9-rr1wDhM', this)">
+            <div class="video-meta">
+              <h4>Backpropagation in CNNs</h4>
+              <p>Step-by-step training explained</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REFERENCES IN LEARN -->
+    <div class="learn-fullcard" style="margin-top:2rem;">
+      <h3>Further Reading &amp; References</h3>
+      <p style="color:var(--text2);font-size:0.88rem;margin-bottom:1.5rem;">Curated resources for mastering Convolutional Neural Networks — from textbooks to cutting-edge research.</p>
+      <div class="ref-grid">
+        <a class="ref-card" href="https://www.deeplearningbook.org/contents/convnets.html" target="_blank">
+          <div>
+            <div class="ref-type">Textbook</div>
+            <div class="ref-title">Deep Learning — Goodfellow, Bengio, Courville</div>
+            <div class="ref-desc">Chapter 9: Convolutional Networks. The gold standard textbook for deep learning theory, freely available online.</div>
+            <div class="ref-link">deeplearningbook.org ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://cs231n.github.io/convolutional-networks/" target="_blank">
+          <div>
+            <div class="ref-type">Course Notes</div>
+            <div class="ref-title">Stanford CS231n — Convolutional Neural Networks</div>
+            <div class="ref-desc">The most comprehensive free course on CNNs. Includes detailed notes, assignments, and lectures from Stanford's computer vision course.</div>
+            <div class="ref-link">cs231n.github.io ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf" target="_blank">
+          <div>
+            <div class="ref-type">Research Paper</div>
+            <div class="ref-title">ImageNet Classification with Deep CNNs (AlexNet)</div>
+            <div class="ref-desc">Krizhevsky et al. (2012). Introduced deep CNNs for large-scale image classification. Won ImageNet competition. Over 100,000 citations.</div>
+            <div class="ref-link">proceedings.neurips.cc ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://www.tensorflow.org/tutorials/images/cnn" target="_blank">
+          <div>
+            <div class="ref-type">Official Docs</div>
+            <div class="ref-title">TensorFlow — CNN Tutorial</div>
+            <div class="ref-desc">Official Google TensorFlow tutorial for building a CNN from scratch. Includes complete code and results on CIFAR-10 dataset.</div>
+            <div class="ref-link">tensorflow.org/tutorials ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html" target="_blank">
+          <div>
+            <div class="ref-type">Official Docs</div>
+            <div class="ref-title">PyTorch — Training a CNN Classifier</div>
+            <div class="ref-desc">Official PyTorch tutorial covering CNN implementation on CIFAR-10. Industry-standard deep learning framework used in research worldwide.</div>
+            <div class="ref-link">pytorch.org/tutorials ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://arxiv.org/abs/1409.1556" target="_blank">
+          <div>
+            <div class="ref-type">Research Paper</div>
+            <div class="ref-title">VGGNet — Very Deep CNNs (Simonyan &amp; Zisserman)</div>
+            <div class="ref-desc">Introduced very small (3×3) convolution filters throughout the network. Won ILSVRC 2014. Essential reading on CNN depth and filter design.</div>
+            <div class="ref-link">arxiv.org/abs/1409.1556 ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://www.ibm.com/topics/convolutional-neural-networks" target="_blank">
+          <div>
+            <div class="ref-type">Educational</div>
+            <div class="ref-title">IBM — What are Convolutional Neural Networks?</div>
+            <div class="ref-desc">Clear, industry-backed conceptual explanation of CNNs with use-cases, architecture overview, and comparison with other network types.</div>
+            <div class="ref-link">ibm.com/topics/cnn ↗</div>
+          </div>
+        </a>
+        <a class="ref-card" href="https://keras.io/guides/sequential_model/" target="_blank">
+          <div>
+            <div class="ref-type">Official Docs</div>
+            <div class="ref-title">Keras — Building CNN with Sequential API</div>
+            <div class="ref-desc">Hands-on Keras documentation for building CNN models. Includes complete Python code examples and model.summary() output visualization.</div>
+            <div class="ref-link">keras.io/guides ↗</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- HELP FULL-PAGE VIEW -->
+<div class="fullpage-view" id="helpView">
+  <div class="fp-inner">
+    <div class="fp-header">
+      <div class="fp-label">Help</div>
+      <h1 class="fp-title">How to Use <span>This Website</span></h1>
+      <p class="fp-desc">A complete guide to CNN Visualization — your interactive learning platform for Convolutional Neural Networks.</p>
+    </div>
+
+    <div class="help-fp-section">
+      <div class="help-section-title">Quick Navigation</div>
+      <div class="help-callout">
+        This website has <strong>4 pages</strong> accessible from the top navigation bar:<br><br>
+        <strong>Home</strong> — the main interactive page with all CNN demos (Concept, Architecture, Demo, Algorithm, Playground, and Network Device Detector).<br>
+        <strong>Learn</strong> — a summary guide to CNNs,key formulas, glossary, plus the Video and References sections.<br>
+        <strong>Help</strong> — this page. Instructions on how to use every feature of the website.<br>
+        <strong>Developed By</strong> — information about the team that built this project.
+      </div>
+    </div>
+
+    <div class="help-divider"></div>
+
+    <div class="help-fp-section">
+      <div class="help-section-title">Step-by-Step Guide</div>
+      <div class="help-steps">
+        <div class="help-step">
+          <div class="help-num">1</div>
+          <div>
+            <h4>Understand the Concept</h4>
+            <p>Begin at the <strong>Concept</strong> section. Read through the four concept cards — what a CNN is, why it's used, how convolution works, and real-world applications. This gives you the "why" before the "how".</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">2</div>
+          <div>
+            <h4>Explore the Architecture</h4>
+            <p>Go to <strong>Architecture</strong> and study the interactive CNN layer diagram. <strong>Click on any colored block</strong> (Conv, ReLU, Pool, FC) to see a detailed explanation of what that layer does, its parameters, and its output shape.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">3</div>
+          <div>
+            <h4>Run the Convolution Demo</h4>
+            <p>In <strong>Demo</strong>, you control everything. Click cells in the 5×5 pixel grid to toggle them on/off, then edit the 3×3 kernel values. Hit <strong>Run Convolution</strong> to watch the kernel slide over the input and compute a feature map cell by cell. Use <strong>Step</strong> to move one cell at a time and see the exact calculation.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">4</div>
+          <div>
+            <h4>Follow the Algorithm Step-by-Step</h4>
+            <p>The <strong>Algorithm</strong> section breaks the CNN pipeline into individual stages — Convolution → ReLU → Pooling → Flattening → Dense → Softmax. Click each tab to see an animated visual, a mathematical description, and worked examples.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">5</div>
+          <div>
+            <h4>Use the Playground (Live Classification)</h4>
+            <p>In <strong>Playground</strong>, draw a digit on the canvas. A real CNN (MobileNet, pre-trained on ImageNet) runs <em>entirely in your browser</em> — no server, no internet needed after load — and returns the top-5 predicted classes with confidence scores.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">6</div>
+          <div>
+            <h4>Train the Network Device Detector</h4>
+            <p>This is the most hands-on section. You build and train a real CNN in three stages:</p>
+            <p style="margin-top:0.4rem;"><strong>1 — Add images</strong> — click <code style="background:var(--bg3);padding:0.1rem 0.35rem;border-radius:3px;font-size:0.75rem;">+ Add</code> on a device class (Router, Switch, Hub…) and upload 5–20 photos of that device.</p>
+            <p style="margin-top:0.3rem;"><strong>2 — Train</strong> — hit <code style="background:var(--bg3);padding:0.1rem 0.35rem;border-radius:3px;font-size:0.75rem;">Train Model</code>. MobileNet extracts features; a dense head trains on your images for 40 epochs.</p>
+            <p style="margin-top:0.3rem;"><strong>3 — Test</strong> — upload any photo in Step 2 and see which device the model predicts, with per-class confidence bars.</p>
+            <p style="margin-top:0.4rem;font-size:0.78rem;color:var(--text3);">Min 5 images per class · Min 2 classes to train</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">7</div>
+          <div>
+            <h4>Watch the Videos</h4>
+            <p>Head to the <strong>Learn</strong> page (top nav) and scroll down to the <strong>Video Explanations</strong> section.Click any card in the sidebar to load that video. Best watched after Steps 1–3 to reinforce what you've learned interactively.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">8</div>
+          <div>
+            <h4>Check the References</h4>
+            <p>The <strong>References</strong> section is also in the <strong>Learn</strong> page (scroll to the bottom). It links to the original AlexNet paper, Stanford CS231n notes, the Deep Learning textbook (Goodfellow et al.), and the official TensorFlow CNN tutorial — all free to access.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-divider"></div>
+
+    <div class="help-fp-section">
+      <div class="help-section-title">Tips for Best Experience</div>
+      <div class="help-callout green" style="margin-bottom:0.65rem;">
+        <strong>Use a desktop or laptop browser</strong> — the interactive demos (pixel grid, architecture diagram, canvas drawing) are designed for larger screens and a mouse or trackpad.
+      </div>
+      <div class="help-callout yellow" style="margin-bottom:0.65rem;">
+        <strong>First load takes a moment</strong> — MobileNet (~9 MB) is downloaded from a CDN the first time you use the Playground or Network Detector. Subsequent uses are instant.
+      </div>
+      <div class="help-callout">
+        <strong>Network Detector photo tips</strong> — for best accuracy, use clear, well-lit photos of individual devices against a plain background. Avoid blurry or cluttered images. More variety in your training photos = higher accuracy.
+      </div>
+    </div>
+
+    <div class="help-divider"></div>
+
+    <div class="help-fp-section">
+      <div class="help-section-title">Frequently Asked Questions</div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Does this website send my images to a server? <span class="faq-arrow">▼</span></div>
+          <div class="faq-a">No. All processing — the convolution demo, the playground classifier, and the network device detector — runs entirely inside your browser using TensorFlow.js. Your images never leave your device.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Why does the Playground take a few seconds the first time? <span class="faq-arrow">▼</span></div>
+          <div class="faq-a">MobileNet (the pre-trained model) is about 9 MB and is downloaded from a CDN on first use. Once cached by your browser, it loads instantly on subsequent visits.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">How many images do I need for the Network Detector? <span class="faq-arrow">▼</span></div>
+          <div class="faq-a">At minimum 3 images per class and at least 2 classes to begin training. For good accuracy we recommend 10–20 images per class with varied angles, lighting, and backgrounds.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">What is transfer learning and why does the Detector use it? <span class="faq-arrow">▼</span></div>
+          <div class="faq-a">Transfer learning reuses a model (MobileNet) already trained on millions of images to extract rich visual features. We then train only a small classifier head on top of those features using your photos. This means you need far fewer images and training time than building a CNN from scratch.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">The convolution demo shows wrong numbers — what do I do? <span class="faq-arrow">▼</span></div>
+          <div class="faq-a">Click Reset to clear the grid, re-draw your pattern, and re-enter your kernel values. Make sure kernel cells contain valid numbers (decimals are fine; leave no cell blank). Then click Run Convolution again.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Can I use this website offline? <span class="faq-arrow">▼</span></div>
+          <div class="faq-a">Most interactive features work offline once the page is loaded and MobileNet is cached. The video section requires an internet connection since videos are embedded from YouTube.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DEVELOPED BY FULL-PAGE VIEW -->
+<div class="fullpage-view" id="devView">
+  <div class="fp-inner">
+    <div class="fp-header">
+      <div class="fp-label">Developed By</div>
+      <h1 class="fp-title">Meet the <span>Team</span></h1>
+      <p class="fp-desc">CNN Visualization — Interactive Learning Platform</p>
+    </div>
+    <div class="devby-box" style="max-width:560px;margin:0 auto;padding:2rem;background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--glow);">
+      <div class="dev-cards">
+        <div class="dev-card">
+          <div class="dev-avatar student">AB</div>
+          <div class="dev-info">
+            <div class="dev-name">Alvin Binoy - 24BYB1163</div>
+          </div>
+          <span class="dev-badge student">Student</span>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar student">AA</div>
+          <div class="dev-info">
+            <div class="dev-name">Alvin Ashish - 24BYB1165</div>
+          </div>
+          <span class="dev-badge student">Student</span>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar teacher">DR</div>
+          <div class="dev-info">
+            <div class="dev-name">Dr. Swaminathan A</div>
+          </div>
+          <span class="dev-badge teacher">Academic Supervisor</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">MACHINE LEARNING • DEEP LEARNING</div>
+    <h1 class="hero-title">
+      <span class="word-cnn">CNN</span>
+      <span class="word-sub">Convolutional Neural Networks</span>
+    </h1>
+    <p class="hero-desc">
+      An interactive visual guide to understanding how CNNs see, learn, and classify — from raw pixels to powerful predictions.
+    </p>
+  </div>
+</section>
+
+<!-- CONCEPT -->
+<section id="concept">
+<div class="container">
+  <div class="section-label">01 — Concept</div>
+  <h2 class="section-title">What is a <span>CNN</span>?</h2>
+  <p class="section-desc">A Convolutional Neural Network is a deep learning architecture designed to automatically learn spatial hierarchies of features from structured grid data like images.</p>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <h3>Definition</h3>
+      <p>A CNN is a type of deep neural network inspired by the human visual cortex. It uses <strong>shared weights</strong> (filters/kernels) that slide over input data to detect patterns — edges, textures, shapes — without manual feature engineering. Multiple layers stack these learned features progressively.</p>
+    </div>
+    <div class="concept-card">
+      <h3>Purpose</h3>
+      <p>CNNs are designed to process data that has a <strong>grid-like topology</strong> — images (2D grids of pixels), audio spectrograms (2D), or time series (1D). They drastically reduce parameters vs. fully-connected nets by exploiting spatial locality and parameter sharing.</p>
+    </div>
+    <div class="concept-card">
+      <h3>Key Advantages</h3>
+      <p>
+        <span class="tag">Parameter sharing</span>
+        <span class="tag">Translation invariance</span>
+        <span class="tag orange">Automatic feature extraction</span>
+        <span class="tag purple">Hierarchical learning</span>
+        <span class="tag orange">Scalable to large images</span>
+      </p>
+    </div>
+    <div class="concept-card">
+      <h3>Real-World Applications</h3>
+      <div class="realworld-grid" style="margin-top:0.5rem;">
+        <div class="rw-card"><div class="rw-icon">🏥</div><p>Medical Imaging & Diagnosis</p></div>
+        <div class="rw-card"><div class="rw-icon">🚗</div><p>Self-Driving Cars</p></div>
+        <div class="rw-card"><div class="rw-icon">📸</div><p>Face Recognition</p></div>
+        <div class="rw-card"><div class="rw-icon">🔍</div><p>Object Detection</p></div>
+        <div class="rw-card"><div class="rw-icon">🌿</div><p>Plant Disease Detection</p></div>
+        <div class="rw-card"><div class="rw-icon">💬</div><p>NLP & Text Classification</p></div>
+      </div>
+    </div>
+
+    <div class="concept-full">
+      <h3>Algorithm Steps — How CNN Works</h3>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Input Layer</h4>
+            <p>Raw pixel values fed in. For a color image: width × height × 3 channels (RGB). Pixel values normalized to [0,1] or [-1,1]. Example: 32×32×3 = 3072 inputs.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Convolutional Layer — Feature Extraction</h4>
+            <p>Learnable filters (kernels) slide over the input. Dot product between filter weights and local patch produces a feature map. Multiple filters detect different features (edges, curves, textures).</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Activation (ReLU) — Non-Linearity</h4>
+            <p>ReLU(x) = max(0, x) applied element-wise. Removes negative values, introduces non-linearity, enables the network to learn complex patterns. Prevents vanishing gradient issues.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div>
+            <h4>Pooling Layer — Dimensionality Reduction</h4>
+            <p>Max Pooling or Average Pooling reduces spatial dimensions. Keeps the most prominent features. Creates translation invariance and reduces computation for deeper layers.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div>
+            <h4>Repeat Conv → ReLU → Pool</h4>
+            <p>Multiple stacked blocks learn increasingly abstract features. Early layers: edges & colors. Mid layers: shapes & textures. Deep layers: object parts & high-level semantics.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div>
+            <h4>Flatten + Fully Connected Layer</h4>
+            <p>Feature maps flattened to 1D vector. Dense layers combine all learned features. Final layer uses Softmax for multi-class classification, outputting probability distribution.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">7</div>
+          <div>
+            <h4>Training — Backpropagation + Optimization</h4>
+            <p>Loss computed (Cross-Entropy). Gradients backpropagated through all layers. Weights updated via SGD/Adam optimizer. Process repeats over many epochs until convergence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+<div class="container">
+  <div class="section-label">02 — Architecture</div>
+  <h2 class="section-title">CNN <span>Architecture</span></h2>
+  <p class="section-desc">Click on any layer to understand its role. See how data transforms from raw pixels to class probabilities.</p>
+
+  <div class="arch-container">
+    <div class="arch-diagram" id="archDiagram">
+      <!-- INPUT -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('input')">
+        <div class="arch-blocks">
+          <div class="arch-block" style="width:24px;height:24px;background:rgba(0,229,255,0.8);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:24px;height:24px;background:rgba(0,180,255,0.8);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:24px;height:24px;background:rgba(0,120,255,0.8);margin:1px;border-radius:2px;"></div>
+        </div>
+        <div class="arch-label">INPUT<br><small>32×32×3</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- CONV1 -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('conv1')">
+        <div class="arch-blocks">
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(255,107,53,0.8);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(255,150,50,0.7);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(255,190,40,0.6);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(255,220,30,0.5);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(255,107,53,0.4);margin:1px;border-radius:2px;"></div>
+        </div>
+        <div class="arch-label">CONV1<br><small>32 filters 3×3</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- RELU -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('relu')">
+        <div class="arch-blocks">
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(0,255,157,0.6);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(0,200,130,0.5);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(0,150,100,0.4);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(0,255,157,0.3);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:28px;height:28px;background:rgba(0,200,130,0.2);margin:1px;border-radius:2px;"></div>
+        </div>
+        <div class="arch-label">ReLU<br><small>activation</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- POOL1 -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('pool1')">
+        <div class="arch-blocks">
+          <div class="arch-block" style="width:18px;height:18px;background:rgba(168,85,247,0.8);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:18px;height:18px;background:rgba(140,70,230,0.7);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:18px;height:18px;background:rgba(120,50,200,0.5);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:18px;height:18px;background:rgba(168,85,247,0.4);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:18px;height:18px;background:rgba(140,70,230,0.3);margin:1px;border-radius:2px;"></div>
+        </div>
+        <div class="arch-label">POOL1<br><small>16×16×32</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- CONV2 -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('conv2')">
+        <div class="arch-blocks">
+          <div class="arch-block" style="width:22px;height:22px;background:rgba(255,200,50,0.8);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:22px;height:22px;background:rgba(255,170,40,0.7);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:22px;height:22px;background:rgba(255,140,30,0.6);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:22px;height:22px;background:rgba(255,110,20,0.5);margin:1px;border-radius:2px;"></div>
+        </div>
+        <div class="arch-label">CONV2<br><small>64 filters 3×3</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- POOL2 -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('pool2')">
+        <div class="arch-blocks">
+          <div class="arch-block" style="width:12px;height:12px;background:rgba(168,85,247,0.7);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:12px;height:12px;background:rgba(140,70,230,0.6);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:12px;height:12px;background:rgba(120,50,200,0.5);margin:1px;border-radius:2px;"></div>
+          <div class="arch-block" style="width:12px;height:12px;background:rgba(168,85,247,0.4);margin:1px;border-radius:2px;"></div>
+        </div>
+        <div class="arch-label">POOL2<br><small>8×8×64</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- FLATTEN -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('flatten')">
+        <div class="arch-blocks" style="display:flex;flex-direction:row;flex-wrap:wrap;max-width:40px;gap:1px;">
+          <div class="arch-block" style="width:6px;height:30px;background:rgba(0,229,255,0.6);border-radius:1px;"></div>
+          <div class="arch-block" style="width:6px;height:30px;background:rgba(0,200,240,0.5);border-radius:1px;"></div>
+          <div class="arch-block" style="width:6px;height:30px;background:rgba(0,170,220,0.4);border-radius:1px;"></div>
+          <div class="arch-block" style="width:6px;height:30px;background:rgba(0,140,200,0.3);border-radius:1px;"></div>
+        </div>
+        <div class="arch-label">FLATTEN<br><small>4096</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- FC -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('fc')">
+        <div class="arch-blocks" style="display:flex;gap:3px;">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.8);border-radius:50%;"></div>
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.7);border-radius:50%;"></div>
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.6);border-radius:50%;"></div>
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.5);border-radius:50%;"></div>
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.4);border-radius:50%;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:6px;">
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.6);border-radius:50%;"></div>
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.5);border-radius:50%;"></div>
+            <div class="arch-block" style="width:8px;height:8px;background:rgba(255,107,53,0.4);border-radius:50%;"></div>
+          </div>
+        </div>
+        <div class="arch-label">FC Layers<br><small>512 → 256</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+      <div class="arch-arrow">→</div>
+      <!-- OUTPUT -->
+      <div class="arch-layer tooltip" onclick="showArchInfo('output')">
+        <div class="arch-blocks" style="display:flex;flex-direction:column;gap:3px;">
+          <div class="arch-block" style="width:36px;height:10px;background:rgba(0,255,157,0.8);border-radius:3px;position:relative;overflow:hidden;">
+            <div style="position:absolute;left:0;top:0;height:100%;width:90%;background:rgba(0,255,157,0.5);border-radius:3px;"></div>
+          </div>
+          <div class="arch-block" style="width:36px;height:10px;background:rgba(0,255,157,0.6);border-radius:3px;">
+          </div>
+          <div class="arch-block" style="width:36px;height:10px;background:rgba(0,255,157,0.4);border-radius:3px;"></div>
+          <div class="arch-block" style="width:36px;height:10px;background:rgba(0,255,157,0.3);border-radius:3px;"></div>
+        </div>
+        <div class="arch-label">SOFTMAX<br><small>10 classes</small></div>
+        <span class="tip">Click to learn more</span>
+      </div>
+    </div>
+    <div class="arch-info-panel" id="archInfo">
+      👆 Click any layer above to see detailed information about what it does and how it transforms your data.
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<section id="demo">
+<div class="container">
+  <div class="section-label">03 — Interactive Demo</div>
+  <h2 class="section-title">Convolution <span>Step by Step</span></h2>
+  <p class="section-desc">Manually trigger each convolution step. Watch how a 3×3 kernel slides over a 5×5 input and creates a feature map with live calculations.</p>
+
+  <div class="demo-wrapper">
+    <div class="demo-input-panel">
+      <div class="panel-title">Input Configuration</div>
+      
+      <div class="input-grid-wrapper">
+        <div>
+          <div class="matrix-label">Input Matrix (5×5)</div>
+          <div class="pixel-grid" id="inputGrid" style="grid-template-columns:repeat(5,1fr);"></div>
+        </div>
+        <div>
+          <div class="matrix-label">Kernel / Filter (3×3) — Click cells to edit</div>
+          <div class="kernel-grid" id="kernelGrid" style="grid-template-columns:repeat(3,1fr);"></div>
+        </div>
+        <div>
+          <div class="matrix-label">Settings</div>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--text2);display:block;margin-bottom:4px;">Stride</label>
+              <select id="strideSelect" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.8rem;border-radius:4px;font-size:0.8rem;">
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--text2);display:block;margin-bottom:4px;">Kernel Preset</label>
+              <select id="kernelPreset" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.8rem;border-radius:4px;font-size:0.8rem;">
+                <option value="edge_h">Horizontal Edge</option>
+                <option value="edge_v">Vertical Edge</option>
+                <option value="sharpen">Sharpen</option>
+                <option value="blur">Blur</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <button class="btn-run" onclick="runFullConvolution()">▶ Run Full</button>
+        <button class="btn-step" onclick="stepConvolution()">⏭ Next Step</button>
+        <button class="btn-reset" onclick="resetDemo()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="demo-output-panel">
+      <div class="panel-title">Output & Calculations</div>
+      <div class="output-canvas-area">
+        <div class="op-row">
+          <span class="op-label">INPUT</span>
+          <div id="outputInputVis"></div>
+        </div>
+        <div class="op-row">
+          <span class="op-label">FEATURE MAP</span>
+          <div id="featureMapVis"></div>
+        </div>
+        <div class="op-row" id="reluRow" style="display:none;">
+          <span class="op-label">AFTER ReLU</span>
+          <div id="reluMapVis"></div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;">
+        <div class="panel-title">Calculation Log</div>
+        <div class="calc-steps" id="calcLog">
+          <span style="color:var(--text3);">Waiting for computation...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- STEPWISE ALGORITHM -->
+<section id="stepwise">
+<div class="container">
+  <div class="section-label">04 — Algorithm</div>
+  <h2 class="section-title">Step-by-Step <span>Algorithm</span></h2>
+  <p class="section-desc">Dive deep into each phase of the CNN algorithm with worked examples from a real dataset scenario.</p>
+
+  <div class="stepwise-container">
+    <div class="step-tabs">
+      <div class="step-tab active" onclick="showStep(0)">1. Input</div>
+      <div class="step-tab" onclick="showStep(1)">2. Convolution</div>
+      <div class="step-tab" onclick="showStep(2)">3. ReLU</div>
+      <div class="step-tab" onclick="showStep(3)">4. Pooling</div>
+      <div class="step-tab" onclick="showStep(4)">5. FC Layer</div>
+      <div class="step-tab" onclick="showStep(5)">6. Softmax</div>
+      <div class="step-tab" onclick="showStep(6)">7. Training</div>
+    </div>
+
+    <!-- STEP 0: INPUT -->
+    <div class="step-content active" id="step0">
+      <div class="step-detail-card">
+        <h3>Step 1: Input Layer</h3>
+        <p class="step-desc">The CNN receives raw image data as a multi-dimensional array (tensor). For a grayscale 6×6 image, this is simply a 2D matrix of pixel intensities.</p>
+        <div class="step-visual">
+          <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--text2);">Example: 6×6 grayscale image (values 0–255, normalized to 0–1)</div>
+          <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">RAW PIXELS</div>
+              <table class="example-table">
+                <tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+                <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+                <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+              </table>
+            </div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">VISUALIZATION</div>
+              <canvas id="inputVizCanvas" width="120" height="120" style="border-radius:6px;border:1px solid var(--border);image-rendering:pixelated;"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="formula-box">Input shape: H × W × C = 6 × 6 × 1 (grayscale) | RGB: H × W × 3</div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-top:1rem;"><strong style="color:var(--text);">Key Variables:</strong> H = height, W = width, C = channels (1 grayscale, 3 RGB, 4 RGBA)</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: CONV -->
+    <div class="step-content" id="step1">
+      <div class="step-detail-card">
+        <h3>Step 2: Convolution Operation</h3>
+        <p class="step-desc">A kernel (filter) slides across the input with a defined stride, computing element-wise multiplication and summing — this is the dot product between the filter and a local region.</p>
+        <div class="step-visual">
+          <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--text2);">Example: 6×6 input × 3×3 kernel → 4×4 feature map (stride=1, no padding)</div>
+          <div class="conv-animation" id="convAnimation">
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">INPUT (6×6)</div>
+              <div class="conv-grid-wrapper" id="convInputWrapper">
+                <div style="display:grid;grid-template-columns:repeat(6,32px);gap:2px;" id="convInputGrid"></div>
+                <div class="conv-sliding-window" id="slidingWindow" style="width:100px;height:100px;top:0;left:0;"></div>
+              </div>
+            </div>
+            <div style="font-size:1.5rem;color:var(--accent);">✱</div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">KERNEL (3×3)</div>
+              <div style="display:grid;grid-template-columns:repeat(3,32px);gap:2px;" id="convKernelGrid"></div>
+            </div>
+            <div style="font-size:1.5rem;color:var(--accent);">=</div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">FEATURE MAP (4×4)</div>
+              <div style="display:grid;grid-template-columns:repeat(4,32px);gap:2px;" id="convOutputGrid"></div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn-step" onclick="animateConv()" style="font-size:0.75rem;padding:0.4rem 0.8rem;">▶ Animate</button>
+            <button class="btn-reset" onclick="resetConvAnim()" style="font-size:0.75rem;padding:0.4rem 0.8rem;">↺ Reset</button>
+          </div>
+        </div>
+        <div class="formula-box">
+          Output(i,j) = Σ Σ Input(i+m, j+n) × Kernel(m, n)<br>
+          Output size = [(W - K + 2P) / S] + 1
+        </div>
+        <table class="example-table" style="margin-top:1rem;">
+          <thead><tr><th>Variable</th><th>Meaning</th><th>Example Value</th></tr></thead>
+          <tbody>
+            <tr><td class="param-name">W</td><td class="param-desc">Input width/height</td><td class="param-type">6</td></tr>
+            <tr><td class="param-name">K</td><td class="param-desc">Kernel size</td><td class="param-type">3</td></tr>
+            <tr><td class="param-name">P</td><td class="param-desc">Padding</td><td class="param-type">0</td></tr>
+            <tr><td class="param-name">S</td><td class="param-desc">Stride</td><td class="param-type">1</td></tr>
+            <tr><td class="param-name">Output</td><td class="param-desc">Feature map size</td><td class="param-type">[(6-3+0)/1]+1 = 4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STEP 2: RELU -->
+    <div class="step-content" id="step2">
+      <div class="step-detail-card">
+        <h3>Step 3: ReLU Activation</h3>
+        <p class="step-desc">Rectified Linear Unit (ReLU) introduces non-linearity. It zeros out all negative values, keeping positive values unchanged. This allows CNNs to learn complex non-linear mappings.</p>
+        <div class="step-visual">
+          <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--text2);">Example: ReLU applied to feature map values</div>
+          <table class="example-table">
+            <thead><tr><th>Before ReLU</th><th>ReLU(x) = max(0,x)</th><th>After ReLU</th></tr></thead>
+            <tbody>
+              <tr><td style="color:#ff6b6b;">-4</td><td>max(0, -4) = 0</td><td style="color:var(--green);">0</td></tr>
+              <tr><td style="color:#ff6b6b;">-1</td><td>max(0, -1) = 0</td><td style="color:var(--green);">0</td></tr>
+              <tr><td style="color:var(--green);">0</td><td>max(0,  0) = 0</td><td style="color:var(--green);">0</td></tr>
+              <tr><td style="color:var(--green);">3</td><td>max(0,  3) = 3</td><td style="color:var(--green);">3</td></tr>
+              <tr><td style="color:var(--green);">7</td><td>max(0,  7) = 7</td><td style="color:var(--green);">7</td></tr>
+              <tr><td style="color:#ff6b6b;">-2</td><td>max(0, -2) = 0</td><td style="color:var(--green);">0</td></tr>
+              <tr><td style="color:var(--green);">5</td><td>max(0,  5) = 5</td><td style="color:var(--green);">5</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:1rem;">
+            <canvas id="reluCanvas" width="300" height="140" style="background:var(--bg3);border-radius:6px;border:1px solid var(--border);"></canvas>
+          </div>
+        </div>
+        <div class="formula-box">ReLU(x) = max(0, x) &nbsp;|&nbsp; Leaky ReLU(x) = max(αx, x) where α ≈ 0.01</div>
+        <div style="margin-top:1rem;font-size:0.85rem;color:var(--text2);">
+          <strong style="color:var(--text);">Why ReLU?</strong> Compared to sigmoid/tanh, ReLU: (1) Doesn't saturate for positive values, (2) Computationally fast, (3) Sparse activation (some neurons output 0), (4) Helps solve vanishing gradient problem.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: POOLING -->
+    <div class="step-content" id="step3">
+      <div class="step-detail-card">
+        <h3>Step 4: Pooling Layer</h3>
+        <p class="step-desc">Pooling reduces spatial dimensions while keeping the most important information. Max Pooling selects the maximum value from each region, providing translation invariance.</p>
+        <div class="step-visual">
+          <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem;">Max Pooling 2×2, Stride=2 on a 4×4 feature map → 2×2 output</div>
+          <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">INPUT (4×4)</div>
+              <div id="poolInputGrid" style="display:grid;grid-template-columns:repeat(4,40px);gap:2px;"></div>
+            </div>
+            <div style="align-self:center;font-size:1.5rem;color:var(--accent);">→</div>
+            <div>
+              <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">MAX POOL OUTPUT (2×2)</div>
+              <div id="poolOutputGrid" style="display:grid;grid-template-columns:repeat(2,50px);gap:4px;"></div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <button class="btn-step" onclick="animatePooling()" style="font-size:0.75rem;padding:0.4rem 0.8rem;">▶ Animate Pooling</button>
+            <button class="btn-reset" onclick="resetPoolAnim()" style="font-size:0.75rem;padding:0.4rem 0.8rem;margin-left:0.5rem;">↺ Reset</button>
+          </div>
+        </div>
+        <div class="formula-box">Max Pool: output(i,j) = max(region(i,j)) &nbsp;|&nbsp; Avg Pool: output(i,j) = mean(region(i,j))</div>
+        <table class="example-table" style="margin-top:1rem;">
+          <thead><tr><th>Region</th><th>Values</th><th>Max Pool Result</th></tr></thead>
+          <tbody>
+            <tr><td>Top-Left</td><td>1, 1, 2, 4</td><td style="color:var(--green);">4</td></tr>
+            <tr><td>Top-Right</td><td>5, 6, 8, 2</td><td style="color:var(--green);">8</td></tr>
+            <tr><td>Bottom-Left</td><td>3, 2, 1, 2</td><td style="color:var(--green);">3</td></tr>
+            <tr><td>Bottom-Right</td><td>1, 0, 3, 4</td><td style="color:var(--green);">4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STEP 4: FC -->
+    <div class="step-content" id="step4">
+      <div class="step-detail-card">
+        <h3>Step 5: Fully Connected Layer</h3>
+        <p class="step-desc">After convolutional blocks, feature maps are flattened into a 1D vector and fed into dense (fully-connected) layers. Every neuron connects to every neuron in the next layer.</p>
+        <div class="step-visual">
+          <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem;">Click neurons to see activations propagate through the network.</div>
+          <div class="fc-network" id="fcNetwork">
+            <div class="fc-layer">
+              <div class="fc-node" id="fn0" onclick="lightFC(0)"></div>
+              <div class="fc-node" id="fn1" onclick="lightFC(1)"></div>
+              <div class="fc-node" id="fn2" onclick="lightFC(2)"></div>
+              <div class="fc-node" id="fn3" onclick="lightFC(3)"></div>
+              <div class="fc-node" id="fn4" onclick="lightFC(4)"></div>
+              <div class="fc-layer-label">FLATTEN<br>5 nodes</div>
+            </div>
+            <svg id="fcSvg1" width="60" height="160" style="overflow:visible;flex-shrink:0;"></svg>
+            <div class="fc-layer">
+              <div class="fc-node" id="fn5"></div>
+              <div class="fc-node" id="fn6"></div>
+              <div class="fc-node" id="fn7"></div>
+              <div class="fc-node" id="fn8"></div>
+              <div class="fc-layer-label">FC-1<br>512 neurons</div>
+            </div>
+            <svg id="fcSvg2" width="60" height="120" style="overflow:visible;flex-shrink:0;"></svg>
+            <div class="fc-layer">
+              <div class="fc-node" id="fn9"></div>
+              <div class="fc-node" id="fn10"></div>
+              <div class="fc-node" id="fn11"></div>
+              <div class="fc-layer-label">FC-2<br>256 neurons</div>
+            </div>
+            <svg id="fcSvg3" width="60" height="100" style="overflow:visible;flex-shrink:0;"></svg>
+            <div class="fc-layer">
+              <div class="fc-node" id="fn12" style="border-color:var(--green);background:rgba(0,255,157,0.2);"></div>
+              <div class="fc-node" id="fn13" style="border-color:var(--green);background:rgba(0,255,157,0.1);"></div>
+              <div class="fc-layer-label">OUTPUT<br>10 classes</div>
+            </div>
+          </div>
+        </div>
+        <div class="formula-box">z = W·x + b &nbsp;|&nbsp; output = activation(z)</div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-top:1rem;">
+          <strong>Fully Connected Layer Formula</strong><br><br>After flattening, the feature map is converted into a 1D vector (for example, 4×4×32 = 512 values). This vector becomes the input <code>x</code> to the fully connected layer.<br><br>Each neuron in this layer performs a simple calculation:<br> <strong>z = W · x + b</strong><br><br>Where:<br>• <code>x</code> = input values (flattened vector)<br>• <code>W</code> = weights (learned by the model)<br>• <code>b</code> = bias (a constant value)<br><br>
+            The dot product (<code>W · x</code>) multiplies each input value with its corresponding weight and sums them. Then the bias is added.<br><br>After that, an activation function is applied:<br> <strong>output = activation(z)</strong><br><br>
+            This output is then passed to the next layer or used for final prediction.<br><br>In simple terms: the network combines all learned features, adjusts them using weights and bias, and produces a result that helps in making the final decision.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: SOFTMAX -->
+    <div class="step-content" id="step5">
+      <div class="step-detail-card">
+        <h3>Step 6: Softmax Output</h3>
+        <p class="step-desc">The final layer applies Softmax to convert raw scores (logits) into a probability distribution. The class with highest probability is the prediction.</p>
+        <div class="step-visual">
+          <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem;">Example: 10-class classification (MNIST digits)</div>
+          <table class="example-table">
+            <thead><tr><th>Class</th><th>Logit (z)</th><th>e^z</th><th>Softmax P(class)</th></tr></thead>
+            <tbody id="softmaxTable">
+              <tr><td>0</td><td>1.2</td><td>3.32</td><td style="color:var(--accent);">0.08</td></tr>
+              <tr><td>1</td><td>0.9</td><td>2.46</td><td style="color:var(--accent);">0.06</td></tr>
+              <tr><td>2</td><td>0.1</td><td>1.10</td><td style="color:var(--accent);">0.03</td></tr>
+              <tr><td>3</td><td>-0.5</td><td>0.61</td><td style="color:var(--accent);">0.02</td></tr>
+              <tr><td>4</td><td>3.8</td><td>44.7</td><td style="color:var(--green);font-weight:700;">0.58 ← Predicted</td></tr>
+              <tr><td>5</td><td>1.5</td><td>4.48</td><td style="color:var(--accent);">0.11</td></tr>
+              <tr><td>6</td><td>0.4</td><td>1.49</td><td style="color:var(--accent);">0.04</td></tr>
+              <tr><td>7</td><td>-1.0</td><td>0.37</td><td style="color:var(--accent);">0.01</td></tr>
+              <tr><td>8</td><td>0.6</td><td>1.82</td><td style="color:var(--accent);">0.05</td></tr>
+              <tr><td>9</td><td>0.3</td><td>1.35</td><td style="color:var(--accent);">0.03</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="formula-box">Softmax(zᵢ) = e^zᵢ / Σⱼ e^zⱼ &nbsp;|&nbsp; Prediction = argmax(Softmax(z))</div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-top:1rem;">
+          <strong>Softmax Function</strong><br><br>Before applying Softmax, the neural network produces values called <strong>logits (z)</strong>.<br><br><strong>What are logits?</strong><br>Logits are the raw output scores from the final fully connected layer. They are not probabilities — they can be any real numbers (positive, negative, large, or small). Higher logits indicate stronger confidence for a class, but they are not yet normalized.<br><br>
+          <strong>Softmax Formula:</strong><br>Softmax(z<sub>i</sub>) = e<sup>z<sub>i</sub></sup> / Σ e<sup>z<sub>j</sub></sup><br><br><strong>How it works:</strong><br>
+          1. Each logit is passed through an exponential function (e<sup>z</sup>) to make all values positive and amplify differences.<br>2. All exponentials are summed together.<br>3. Each exponential is divided by this total sum.<br><br>
+          This process converts logits into probabilities such that:<br>• Each value lies between 0 and 1<br>• All probabilities add up to 1<br><br><strong>Why use Softmax?</strong><br>
+          It helps us interpret the model output as probabilities for each class. The class with the highest probability is chosen as the prediction.<br><br><strong>Final Prediction:</strong><br>
+          Prediction = argmax(Softmax(z))<br><br>In simple terms: logits are raw scores, and Softmax turns them into meaningful probabilities for decision making.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: TRAINING -->
+    <div class="step-content" id="step6">
+      <div class="step-detail-card">
+        <h3>Step 7: Training — Backpropagation</h3>
+        <p class="step-desc">CNN training uses backpropagation to compute gradients of the loss with respect to all weights, then updates them using an optimizer (SGD, Adam).</p>
+        <div class="step-visual">
+          <div style="display:grid;gap:0.8rem;">
+            <div style="background:var(--bg);border-radius:6px;padding:1rem;border:1px solid rgba(0,229,255,0.1);">
+              <div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-bottom:0.4rem;">① Compute Loss (Cross-Entropy)</div>
+              <div class="formula-box" style="margin:0;">L = -Σ y_true · log(y_pred)</div>
+            </div>
+            <div style="background:var(--bg);border-radius:6px;padding:1rem;border:1px solid rgba(255,107,53,0.1);">
+              <div style="font-size:0.8rem;color:var(--accent2);font-weight:700;margin-bottom:0.4rem;">② Backward Pass — Compute Gradients</div>
+              <div class="formula-box" style="margin:0;border-color:rgba(255,107,53,0.3);color:var(--accent2);">∂L/∂W = ∂L/∂output · ∂output/∂W (chain rule)</div>
+            </div>
+            <div style="background:var(--bg);border-radius:6px;padding:1rem;border:1px solid rgba(168,85,247,0.1);">
+              <div style="font-size:0.8rem;color:var(--accent3);font-weight:700;margin-bottom:0.4rem;">③ Update Weights (Adam Optimizer)</div>
+              <div class="formula-box" style="margin:0;border-color:rgba(168,85,247,0.3);color:var(--accent3);">W ← W - η · ∂L/∂W &nbsp;|&nbsp; η = learning rate</div>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">LOSS OVER EPOCHS (SIMULATED)</div>
+            <canvas id="lossCanvas" width="400" height="120" style="background:var(--bg3);border-radius:6px;border:1px solid var(--border);max-width:100%;"></canvas>
+          </div>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text2);margin-top:1rem;">
+          <strong>Training & Backpropagation</strong><br><br>Training is the process where the CNN learns by adjusting its weights to reduce errors. This is done using <strong>backpropagation</strong> and an <strong>optimizer</strong>.<br><br><strong>1. Compute Loss (Error Measurement)</strong><br>The model first makes a prediction and compares it with the actual (true) label.<br><br>
+          The error is calculated using a loss function, commonly <strong>Cross-Entropy Loss</strong>:<br> <strong>L = - Σ y<sub>true</sub> · log(y<sub>pred</sub>)</strong><br><br>• <code>y_true</code> = actual correct label (one-hot encoded)<br>• <code>y_pred</code> = predicted probability from Softmax<br><br>
+          If the prediction is far from the true label, the loss will be high. If it is close, the loss will be low.<br><br><strong>2. Backward Pass (Gradient Calculation)</strong><br>After computing the loss, the network calculates how much each weight contributed to the error.<br><br>This is done using the <strong>chain rule</strong>:<br> <strong>∂L/∂W = ∂L/∂output · ∂output/∂W</strong><br><br>This tells us how to change each weight to reduce the loss.<br><br><strong>3. Update Weights (Learning Step)</strong><br>Weights are updated using an optimizer like <strong>Gradient Descent</strong> or <strong>Adam</strong>:<br> <strong>W ← W - η · ∂L/∂W</strong><br><br>
+          • <code>η</code> (eta) = learning rate (how big the update step is)<br><br>If learning rate is too high → unstable learning<br>If too low → very slow learning<br><br>strong>4. Repeat Over Many Epochs</strong><br>This process repeats many times (epochs). With each iteration:<br>• Loss decreases 📉<br>
+          • Accuracy increases 📈<br><br><strong>In simple terms:</strong><br>The network makes a guess → checks how wrong it is → adjusts weights → improves → repeats.<br><br>This is how the CNN gradually learns to make accurate predictions.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- DATASET / PLAYGROUND -->
+<section id="dataset">
+<div class="container">
+  <div class="section-label">05 — Playground</div>
+  <h2 class="section-title">Interactive <span>Playground</span></h2>
+  <p class="section-desc">Draw a digit (0–9) below.</p>
+
+  <div class="dataset-wrapper">
+    <div>
+      <!-- Draw Mode only -->
+      <div id="drawMode">
+        <canvas id="drawCanvas" class="canvas-draw-area" width="280" height="280"></canvas>
+        <div style="display:flex;gap:0.7rem;margin-top:0.7rem;flex-wrap:wrap;">
+          <button class="btn-run" onclick="predictDrawing()" style="font-size:0.8rem;padding:0.5rem 1.2rem;">Predict</button>
+          <button class="btn-reset" onclick="clearCanvas()" style="font-size:0.8rem;padding:0.5rem 1rem;">Clear</button>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label style="font-size:0.75rem;color:var(--text2);">Brush</label>
+            <input type="range" id="brushSize" min="5" max="30" value="14" style="width:80px;">
+          </div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text3);margin-top:0.5rem;">Draw a digit clearly in the center</p>
+      </div>
+    </div>
+
+    <div class="result-panel">
+      <div class="panel-title">CNN Output &nbsp;<span id="modelStatus" style="font-size:0.65rem;padding:0.2rem 0.6rem;border-radius:20px;background:rgba(234,179,8,0.15);color:#d97706;border:1px solid rgba(234,179,8,0.3);">Loading model...</span></div>
+      <div id="trainProgressWrap" style="margin:0.6rem 0 0.4rem;display:block;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.25rem;">
+          <span id="trainProgressLabel" style="font-size:0.65rem;font-family:'Space Mono',monospace;color:var(--text3);">Downloading &amp; training on MNIST…</span>
+        </div>
+        <div style="background:var(--bg3);border-radius:4px;height:6px;overflow:hidden;border:1px solid var(--border);">
+          <div id="trainProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width 0.25s ease;"></div>
+        </div>
+      </div>
+      <div class="prediction-display">
+        <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">PREDICTED CLASS</div>
+        <div class="prediction-label" id="predLabel">?</div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-top:0.3rem;" id="predConfidence">Draw to predict</div>
+      </div>
+      
+      <div>
+        <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.7rem;font-family:'Space Mono',monospace;">CONFIDENCE DISTRIBUTION</div>
+        <div class="confidence-bars" id="confBars">
+          <!-- generated by JS -->
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">PROCESSING STEPS</div>
+        <div id="processLog" style="font-size:0.8rem;color:var(--text2);line-height:2;font-family:'JetBrains Mono',monospace;background:var(--bg3);padding:0.8rem;border-radius:6px;min-height:60px;">
+          Waiting for input...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NETWORK DEVICE DETECTOR -->
+<section id="netdetect">
+<div class="container">
+  <div class="section-label">06 — Network Device Detector</div>
+  <h2 class="section-title">CNN Network Device <span>Detector</span></h2>
+  <p class="section-desc">Upload sample images for each network device class, train a CNN using MobileNet transfer learning, then test it with any image — real computer network device recognition.</p>
+
+  <div class="netdetect-wrapper">
+
+    <!-- LEFT: Training Panel -->
+    <div class="netdetect-left">
+      <div class="panel-title">Step 1 — Add Training Images Per Device</div>
+      <p style="font-size:0.8rem;color:var(--text2);margin-bottom:0.5rem;">Click <strong>+ Add</strong> on any device class and upload 5–20 images of that device. More images = higher accuracy.</p>
+
+      <div class="device-classes" id="deviceClasses"></div>
+
+      <!-- hidden file input -->
+      <input type="file" id="ndFileInput" accept="image/*" multiple style="display:none;" onchange="handleNdUpload(event)">
+
+      <div class="nd-progress-wrap" id="ndProgressWrap">
+        <div class="nd-progress-track"><div class="nd-progress-fill" id="ndProgressFill"></div></div>
+        <div class="nd-progress-label" id="ndProgressLabel">Loading MobileNet...</div>
+      </div>
+
+      <div class="nd-controls">
+        <button class="btn-run" onclick="trainNetworkModel()" id="ndTrainBtn" style="font-size:0.82rem;padding:0.55rem 1.3rem;">Train Model</button>
+        <button class="btn-reset" onclick="resetNetDetector()" style="font-size:0.82rem;padding:0.55rem 1rem;">↺ Reset All</button>
+      </div>
+
+      <div class="nd-status-bar" id="ndStatusBar">
+        Add at least 5 images to 2 or more device classes, then click Train Model.
+      </div>
+
+      <!-- Training image previews -->
+      <div id="ndPreviewsSection" style="display:none;margin-top:1rem;">
+        <div class="panel-title" style="margin-bottom:0.5rem;">Training Images Added</div>
+        <div id="ndPreviewsGrid" class="uploaded-preview-grid"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Test + Results Panel -->
+    <div class="netdetect-right">
+      <div class="panel-title">Step 2 — Test the Model
+        <span id="ndModelBadge" style="font-size:0.65rem;padding:0.2rem 0.7rem;border-radius:20px;margin-left:0.5rem;background:rgba(234,179,8,0.15);color:#d97706;border:1px solid rgba(234,179,8,0.3);">Not trained yet</span>
+      </div>
+
+      <div class="nd-upload-zone" id="ndTestZone" onclick="document.getElementById('ndTestInput').click()">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">📤</div>
+        <div style="font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:0.3rem;">Upload a test image</div>
+        <div style="font-size:0.8rem;color:var(--text2);">Any photo of a network device</div>
+        <input type="file" id="ndTestInput" accept="image/*" style="display:none;" onchange="handleNdTest(event)">
+      </div>
+      <img id="ndTestPreview" class="nd-test-preview" />
+
+      <!-- Results -->
+      <div id="ndResultPanel" style="margin-top:1rem;display:none;">
+        <div class="nd-result-top">
+          <div class="nd-pred-icon" id="ndPredIcon">📡</div>
+          <div class="nd-pred-name" id="ndPredName">—</div>
+          <div class="nd-pred-conf" id="ndPredConf">Upload an image to predict</div>
+        </div>
+
+        <div class="nd-device-info" id="ndDeviceInfo">
+          <h4 id="ndDeviceInfoTitle">Device Info</h4>
+          <p id="ndDeviceInfoText">—</p>
+        </div>
+
+        <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-family:'Space Mono',monospace;">CONFIDENCE PER CLASS</div>
+        <div class="nd-conf-bars" id="ndConfBars"></div>
+      </div>
+
+      <div id="ndNotTrainedMsg" style="margin-top:1.5rem;text-align:center;padding:2rem;color:var(--text3);font-size:0.85rem;">
+        
+        Train the model first using Step 1, then test it here.
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PARAMETERS -->
+<section id="parameters">
+<div class="container">
+  <div class="section-label">07 — Parameters</div>
+  <h2 class="section-title">Key Parameters &amp; <span>Variables</span></h2>
+  <p class="section-desc">Understanding these hyperparameters is critical to building effective CNN architectures.</p>
+  <div class="params-table-wrap">
+    <table class="params-table">
+      <thead>
+        <tr>
+          <th>Parameter</th><th>Type</th><th>Description</th><th>Typical Range</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="param-name">Kernel Size (K)</td><td class="param-type">int</td><td class="param-desc">Width/height of the convolutional filter. Smaller kernels (3×3) capture fine details; larger (7×7) capture coarser features</td><td>3, 5, 7</td></tr>
+        <tr><td class="param-name">Num Filters (F)</td><td class="param-type">int</td><td class="param-desc">Number of feature maps produced by a conv layer. More filters = richer representation but more computation</td><td>32–512</td></tr>
+        <tr><td class="param-name">Stride (S)</td><td class="param-type">int</td><td class="param-desc">Step size of the sliding kernel. Stride=1 keeps original size; stride=2 halves it. Alternative to pooling</td><td>1, 2</td></tr>
+        <tr><td class="param-name">Padding (P)</td><td class="param-type">int/str</td><td class="param-desc">'same' adds zeros around input to preserve spatial dimensions; 'valid' (no padding) shrinks output</td><td>0, 1, 'same'</td></tr>
+        <tr><td class="param-name">Pool Size</td><td class="param-type">int</td><td class="param-desc">Size of pooling window. 2×2 with stride=2 halves feature map dimensions</td><td>2, 3</td></tr>
+        <tr><td class="param-name">Learning Rate (η)</td><td class="param-type">float</td><td class="param-desc">Controls how much weights change per update. Too high → diverge; too low → slow convergence</td><td>1e-4 – 1e-2</td></tr>
+        <tr><td class="param-name">Batch Size</td><td class="param-type">int</td><td class="param-desc">Number of samples processed before weights update. Larger = stable gradients but more memory</td><td>16–256</td></tr>
+        <tr><td class="param-name">Epochs</td><td class="param-type">int</td><td class="param-desc">Number of complete passes over the training dataset. Too many → overfitting</td><td>10–200</td></tr>
+        <tr><td class="param-name">Dropout Rate</td><td class="param-type">float</td><td class="param-desc">Fraction of neurons randomly zeroed during training to prevent overfitting</td><td>0.3–0.5</td></tr>
+        <tr><td class="param-name">Activation</td><td class="param-type">function</td><td class="param-desc">Non-linearity applied after convolution. ReLU is default; Leaky ReLU, ELU used for specific tasks</td><td>ReLU, ELU</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+<div class="container">
+  <div class="section-label">08 — Self Test</div>
+  <h2 class="section-title">Quick <span>Quiz</span></h2>
+  <p class="section-desc">Test your CNN knowledge! 5 questions covering key concepts.</p>
+  <div class="quiz-card" id="quizCard">
+    <div class="quiz-score">Question <span id="qNum">1</span>/5 &nbsp;|&nbsp; Score: <span id="qScore">0</span></div>
+    <div class="quiz-q" id="quizQ" style="margin-top:1rem;"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-nav">
+      <div class="quiz-score" id="qResult"></div>
+      <button class="btn-reset" id="resetQuizBtn" onclick="resetQuiz()" style="display:none;font-size:0.8rem;padding:0.5rem 1rem;">Restart Quiz</button>
+      <button class="btn-step" id="nextQBtn" onclick="nextQuestion()" style="display:none;font-size:0.8rem;padding:0.5rem 1.2rem;">Next →</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer>
+  Developed By-Alvin Binoy(24BYB1163) and Alvin Ashish(24BYB1165)
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
